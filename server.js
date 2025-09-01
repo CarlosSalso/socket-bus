@@ -1,20 +1,24 @@
 const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
-
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
 
-// Servir archivos estáticos de la carpeta "public"
-app.use(express.static("public"));
+// Configuración de Socket.IO con CORS para permitir conexiones desde cualquier origen
+const io = new Server(server, {
+  cors: {
+    origin: "*", // permite conexiones desde cualquier frontend
+    methods: ["GET", "POST"]
+  }
+});
 
+// Escuchar conexiones de clientes
 io.on("connection", (socket) => {
   console.log("Cliente conectado");
 
   // Escuchar cuando un cliente cambia un checkbox
   socket.on("toggleCheckbox", (data) => {
-    // Retransmitir a todos los clientes (incluido el que lo envió)
+    // Retransmitir a todos los clientes
     io.emit("checkboxChanged", data);
   });
 
@@ -23,8 +27,8 @@ io.on("connection", (socket) => {
   });
 });
 
-// Arrancar servidor
-const PORT = 3000;
+// Puerto dinámico para Render o localhost
+const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-  console.log(`Servidor corriendo en http://localhost:${PORT}`);
+  console.log(`Servidor corriendo en el puerto ${PORT}`);
 });
